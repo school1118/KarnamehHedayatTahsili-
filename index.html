@@ -1,1131 +1,564 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محاسبه‌گر هدایت تحصیلی</title>
-    <meta name="theme-color" content="#2196f3">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
-    
-    <!-- اضافه کردن فونت Vazirmatn -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-    
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Vazirmatn, Tahoma, sans-serif;
-            font-size: 16px;
-        }
-
-        :root {
-            --primary-color: #2196f3;
-            --primary-light: #e3f2fd;
-            --secondary-color: #ff9800;
-            --success-color: #4caf50;
-            --warning-color: #ff9800;
-            --danger-color: #f44336;
-            --light-color: #f5f7fa;
-            --dark-color: #2c3e50;
-            --text-color: #333;
-            --border-radius: 12px;
-            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            --box-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.15);
-            --transition: all 0.3s ease;
-        }
-
-        body {
-            background: linear-gradient(135deg, #e3f2fd 0%, #f5f7fa 100%);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 16px;
-            min-height: 100vh;
-            font-family: Vazirmatn, Tahoma, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            padding-bottom: 100px;
-            position: relative;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0;
-            padding-bottom: 20px;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 20px;
-            padding: 18px;
-            background: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-        }
-
-        h1 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-            font-size: 1.8rem;
-            font-weight: 700;
-            font-family: Vazirmatn, Tahoma, sans-serif;
-        }
-
-        .card {
-            background: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            padding: 20px;
-            margin-bottom: 20px;
-            transition: var(--transition);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .card-header h3 {
-            color: var(--primary-color);
-            font-size: 1.3rem;
-        }
-
-        /* استایل فرم اطلاعات دانش‌آموز */
-        .student-info-form {
-            background: linear-gradient(135deg, #f5f7fa 0%, #e3f2fd 100%);
-            border-radius: var(--border-radius);
-            padding: 25px;
-            margin-bottom: 25px;
-            border: 2px solid var(--primary-color);
-        }
-
-        .student-info-form h3 {
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            font-size: 1.3rem;
-            border-bottom: 2px solid var(--primary-light);
-            padding-bottom: 10px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .form-group label {
-            font-weight: bold;
-            color: var(--dark-color);
-            font-size: 0.95rem;
-        }
-
-        .form-group input {
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: var(--transition);
-            font-family: Vazirmatn, Tahoma, sans-serif;
-        }
-
-        .form-group input:focus {
-            border-color: var(--primary-color);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
-        }
-
-        .form-hint {
-            font-size: 0.85rem;
-            color: #666;
-            margin-top: 4px;
-        }
-
-        .table-container {
-            overflow-x: auto;
-            margin: 20px 0;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: var(--border-radius);
-            overflow: hidden;
-        }
-
-        th, td {
-            padding: 12px;
-            text-align: center;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        th {
-            background: var(--primary-color);
-            color: white;
-            font-weight: bold;
-        }
-
-        tr:nth-child(even) {
-            background: #f9f9f9;
-        }
-
-        tr:hover {
-            background: #f0f7ff;
-        }
-
-        input[type="number"] {
-            width: 80px;
-            padding: 8px;
-            border: 2px solid #ddd;
-            border-radius: 6px;
-            font-size: 1rem;
-            text-align: center;
-            transition: var(--transition);
-        }
-
-        input[type="number"]:focus {
-            border-color: var(--primary-color);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
-        }
-
-        .subject-group {
-            background-color: #e8f5e9;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            border: 1px solid #c8e6c9;
-        }
-
-        .subject-group h4 {
-            color: #2e7d32;
-            margin-bottom: 15px;
-            font-size: 1.1rem;
-            border-bottom: 2px solid #c8e6c9;
-            padding-bottom: 8px;
-        }
-
-        .subject-group label {
-            display: inline-block;
-            margin: 0 15px 10px 0;
-            font-size: 0.95rem;
-        }
-
-        .subject-group input {
-            width: 70px;
-            margin: 0 5px;
-        }
-
-        .btn {
-            background: linear-gradient(to right, var(--primary-color), #21cbf3);
-            color: white;
-            border: none;
-            padding: 14px 24px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: var(--border-radius);
-            cursor: pointer;
-            transition: var(--transition);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            margin: 5px;
-            font-family: Vazirmatn, Tahoma, sans-serif;
-        }
-
-        .btn-success {
-            background: linear-gradient(to right, #4caf50, #66bb6a);
-        }
-
-        .btn-warning {
-            background: linear-gradient(to right, #ff9800, #ffb74d);
-        }
-
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-            margin: 20px 0;
-        }
-
-        .result-card {
-            background: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .result-card h3 {
-            color: var(--primary-color);
-            margin-bottom: 15px;
-            border-bottom: 2px solid var(--primary-light);
-            padding-bottom: 8px;
-        }
-
-        .field-result {
-            margin-bottom: 25px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border-right: 5px solid var(--primary-color);
-        }
-
-        .field-result h4 {
-            color: var(--dark-color);
-            margin-bottom: 10px;
-            font-size: 1.2rem;
-        }
-
-        .field-status {
-            display: inline-block;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            margin-right: 10px;
-            font-size: 0.9rem;
-        }
-
-        .status-success {
-            background: #e8f5e9;
-            color: #2e7d32;
-        }
-
-        .status-error {
-            background: #ffebee;
-            color: #c62828;
-        }
-
-        .status-warning {
-            background: #fff3e0;
-            color: #ef6c00;
-        }
-
-        .subject-row {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr 2fr;
-            gap: 10px;
-            padding: 10px;
-            border-bottom: 1px solid #eee;
-            align-items: center;
-        }
-
-        .subject-header {
-            font-weight: bold;
-            background: #e3f2fd;
-            border-radius: 8px;
-            margin-bottom: 5px;
-        }
-
-        .required-score {
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-
-        .score-high {
-            color: var(--success-color);
-        }
-
-        .score-low {
-            color: var(--danger-color);
-        }
-
-        .print-area {
-            direction: rtl;
-            page-break-after: always;
-        }
-
-        .report-header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 25px;
-            background: linear-gradient(135deg, var(--primary-color), #1976d2);
-            color: white;
-            border-radius: 15px;
-            page-break-inside: avoid;
-        }
-
-        .report-header h2 {
-            font-size: 2rem;
-            margin-bottom: 20px;
-        }
-
-        .student-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            background: rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 15px;
-            page-break-inside: avoid;
-        }
-
-        .student-details div {
-            text-align: right;
-            padding: 5px 10px;
-            border-right: 3px solid rgba(255,255,255,0.5);
-        }
-
-        .student-details strong {
-            display: block;
-            font-size: 0.85rem;
-            opacity: 0.9;
-            margin-bottom: 5px;
-        }
-
-        .student-details span {
-            font-size: 1.1rem;
-            font-weight: bold;
-        }
-
-        .report-date {
-            font-size: 0.9rem;
-            opacity: 0.9;
-            margin-top: 15px;
-        }
-
-        .summary-box {
-            background: #e8f5e9;
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-            text-align: center;
-            page-break-inside: avoid;
-        }
-
-        .summary-box h3 {
-            color: #2e7d32;
-            margin-bottom: 10px;
-        }
-
-        .info-note {
-            background: #fff3e0;
-            border-right: 4px solid #ff9800;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            font-size: 0.95rem;
-            line-height: 1.7;
-        }
-
-        /* استایل دکمه‌های ثابت پایین صفحه */
-        .fixed-buttons {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
-            z-index: 1000;
-            border-top: 2px solid var(--primary-light);
-        }
-
-        .whatsapp-button-fixed, .textbook-button-fixed {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 24px;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: bold;
-            transition: var(--transition);
-            border: none;
-            cursor: pointer;
-            font-size: 1rem;
-        }
-
-        .whatsapp-button-fixed {
-            background-color: #25D366;
-            color: white;
-            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
-        }
-
-        .textbook-button-fixed {
-            background-color: var(--primary-color);
-            color: white;
-            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
-        }
-
-        .whatsapp-button-fixed:active, .textbook-button-fixed:active {
-            transform: scale(0.95);
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            margin-bottom: 20px;
-            color: #666;
-            font-size: 0.9rem;
-            padding: 10px;
-        }
-
-        .info-badge {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 10px;
-            margin: 20px 0;
-            font-size: 0.95rem;
-            line-height: 1.7;
-            border: 1px dashed var(--primary-color);
-        }
-
-        /* بهبود چاپ */
-        @media print {
-            @page {
-                size: A4;
-                margin: 2cm;
-            }
-
-            body {
-                background: white;
-                padding: 0;
-                margin: 0;
-            }
-            
-            .no-print {
-                display: none !important;
-            }
-            
-            .print-area {
-                display: block !important;
-                page-break-after: avoid;
-            }
-            
-            .container {
-                max-width: 100%;
-                padding: 0;
-                margin: 0;
-            }
-            
-            .fixed-buttons {
-                display: none !important;
-            }
-            
-            .field-result {
-                page-break-inside: avoid;
-            }
-            
-            .subject-row {
-                page-break-inside: avoid;
-            }
-            
-            table {
-                page-break-inside: auto;
-            }
-            
-            tr {
-                page-break-inside: avoid;
-                page-break-after: auto;
-            }
-        }
-
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 1.5rem;
-            }
-            
-            .subject-row {
-                grid-template-columns: 1fr;
-                gap: 5px;
-            }
-            
-            .subject-header {
-                display: none;
-            }
-            
-            .btn {
-                width: 100%;
-            }
-            
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .fixed-buttons {
-                flex-direction: column;
-                gap: 10px;
-                padding: 10px;
-            }
-            
-            .whatsapp-button-fixed, .textbook-button-fixed {
-                width: 100%;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبه‌گر هدایت تحصیلی</title>
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; font-family:Vazirmatn,Tahoma,sans-serif; }
+  :root{
+    --p1:#2563eb; --p2:#7c3aed; --p3:#06b6d4;
+    --ok:#10b981; --warn:#f59e0b; --bad:#ef4444;
+    --glass:rgba(255,255,255,.78);
+    --radius:18px;
+    --shadow:0 8px 30px rgba(37,99,235,.12);
+    --shadow-lg:0 20px 50px rgba(37,99,235,.18);
+  }
+  body{
+    min-height:100vh; padding:18px; padding-bottom:110px; color:#1e293b; line-height:1.7;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(124,58,237,.18), transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(6,182,212,.18), transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(37,99,235,.14), transparent 50%),
+      linear-gradient(135deg,#eef2ff 0%, #f8fafc 50%, #ecfeff 100%);
+    background-attachment:fixed;
+    position:relative; overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(2px 2px at 20% 30%, rgba(37,99,235,.25), transparent),
+      radial-gradient(2px 2px at 70% 60%, rgba(124,58,237,.25), transparent),
+      radial-gradient(2px 2px at 40% 80%, rgba(6,182,212,.25), transparent),
+      radial-gradient(2px 2px at 90% 25%, rgba(37,99,235,.2), transparent);
+    background-size:600px 600px;
+    animation:drift 30s linear infinite;
+  }
+  @keyframes drift{ from{background-position:0 0,0 0,0 0,0 0;} to{background-position:600px 0,-600px 0,0 600px,-600px -600px;} }
+
+  .container{ max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+
+  header.glass{
+    text-align:center; margin-bottom:22px; padding:28px 20px;
+    background:linear-gradient(135deg, var(--p1), var(--p2) 55%, var(--p3));
+    border-radius:24px; box-shadow:var(--shadow-lg); color:#fff; position:relative; overflow:hidden;
+    animation:fadeDown .6s ease;
+  }
+  header.glass::after{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 30% 0%, rgba(255,255,255,.25), transparent 60%);
+  }
+  .header-icon{ font-size:2.6rem; display:inline-block; animation:float 3.2s ease-in-out infinite; filter:drop-shadow(0 6px 10px rgba(0,0,0,.2)); }
+  header.glass h1{ font-size:1.85rem; font-weight:800; margin-top:6px; letter-spacing:.3px; }
+  header.glass p{ opacity:.95; margin-top:6px; font-size:.95rem; }
+
+  @keyframes float{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+  @keyframes fadeDown{ from{opacity:0; transform:translateY(-14px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+
+  .card{
+    background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:22px; margin-bottom:20px;
+    animation:fadeUp .5s ease both;
+  }
+
+  .student-info-form{
+    background:linear-gradient(135deg, rgba(37,99,235,.07), rgba(124,58,237,.07));
+    border:2px solid rgba(37,99,235,.25); border-radius:var(--radius); padding:24px; margin-bottom:22px;
+  }
+  .student-info-form h3{ color:var(--p1); font-size:1.25rem; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+  .form-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+  .form-group{ display:flex; flex-direction:column; gap:7px; }
+  .form-group label{ font-weight:700; font-size:.92rem; color:#334155; display:flex; align-items:center; gap:6px; }
+  .form-group input{
+    padding:12px 14px; border:2px solid #e2e8f0; border-radius:12px; font-size:1rem;
+    background:#fff; transition:.25s; font-family:inherit;
+  }
+  .form-group input:focus{ outline:none; border-color:var(--p1); box-shadow:0 0 0 4px rgba(37,99,235,.15); transform:translateY(-1px); }
+  .form-hint{ font-size:.8rem; color:#94a3b8; }
+
+  .card-header{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:18px; }
+  .card-header h3{ color:var(--p1); font-size:1.25rem; display:flex; align-items:center; gap:8px; }
+
+  .info-note{
+    background:linear-gradient(135deg, #fff7ed, #fffbeb); border-right:5px solid var(--warn);
+    padding:14px 16px; border-radius:12px; margin-bottom:18px; font-size:.92rem; color:#7c4a03;
+  }
+  .info-badge{
+    background:linear-gradient(135deg, #eff6ff, #ecfeff); border:1px dashed var(--p1);
+    padding:14px 16px; border-radius:12px; margin-top:18px; font-size:.92rem; color:#1e3a8a;
+  }
+
+  .subject-section{ margin-bottom:18px; }
+  .subject-section-title{
+    display:flex; align-items:center; gap:8px; font-weight:800; color:#fff; font-size:1rem;
+    background:linear-gradient(90deg, var(--p1), var(--p3)); padding:10px 16px; border-radius:12px; margin-bottom:12px;
+    box-shadow:0 4px 12px rgba(37,99,235,.25);
+  }
+  .subject-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+  .subject-mini-card{
+    background:#fff; border:1.5px solid #eef2f7; border-radius:14px; padding:14px; transition:.25s;
+    box-shadow:0 2px 8px rgba(15,23,42,.04);
+  }
+  .subject-mini-card:hover{ border-color:var(--p1); box-shadow:0 8px 20px rgba(37,99,235,.12); transform:translateY(-2px); }
+  .subject-mini-card .sname{ font-weight:700; font-size:.95rem; display:flex; align-items:center; gap:6px; margin-bottom:10px; color:#1e293b; }
+  .score-pair{ display:flex; gap:10px; }
+  .score-field{ flex:1; }
+  .score-field span{ display:block; font-size:.72rem; color:#94a3b8; margin-bottom:4px; text-align:center; }
+  .score-field input{
+    width:100%; padding:9px 6px; border:1.5px solid #e2e8f0; border-radius:9px; text-align:center;
+    font-size:.95rem; transition:.2s; font-family:inherit;
+  }
+  .score-field input:focus{ outline:none; border-color:var(--p1); box-shadow:0 0 0 3px rgba(37,99,235,.15); }
+
+  .btn-group{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:22px; }
+  .btn{
+    border:none; padding:15px 30px; font-size:1.05rem; font-weight:800; border-radius:50px; cursor:pointer;
+    color:#fff; transition:.25s; position:relative; overflow:hidden; font-family:inherit;
+    box-shadow:0 8px 20px rgba(37,99,235,.3);
+  }
+  .btn-success{ background:linear-gradient(90deg,#10b981,#34d399); box-shadow:0 8px 20px rgba(16,185,129,.35); }
+  .btn-warning{ background:linear-gradient(90deg,#f59e0b,#fbbf24); box-shadow:0 8px 20px rgba(245,158,11,.35); }
+  .btn::after{
+    content:""; position:absolute; top:0; left:-60%; width:40%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,.5), transparent); transform:skewX(-20deg);
+  }
+  .btn:hover::after{ animation:shine .9s ease; }
+  @keyframes shine{ from{left:-60%;} to{left:120%;} }
+  .btn:active{ transform:scale(.96); }
+
+  .result-section{ animation:fadeUp .5s ease both; }
+  .summary-box{
+    background:linear-gradient(135deg,#ecfdf5,#f0fdfa); border:1px solid #a7f3d0; border-radius:18px;
+    padding:22px; margin:20px 0; text-align:center; box-shadow:var(--shadow);
+  }
+  .summary-box h3{ color:#047857; margin-bottom:10px; font-size:1.3rem; }
+
+  .report-header{
+    text-align:center; margin-bottom:26px; padding:28px; color:#fff; border-radius:20px;
+    background:linear-gradient(135deg, var(--p1), var(--p2), var(--p3)); box-shadow:var(--shadow-lg);
+  }
+  .report-header h2{ font-size:1.9rem; margin-bottom:18px; }
+  .student-details{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; background:rgba(255,255,255,.15); padding:16px; border-radius:14px; margin-top:14px; }
+  .student-details div{ text-align:right; padding:6px 12px; border-right:3px solid rgba(255,255,255,.6); }
+  .student-details strong{ display:block; font-size:.8rem; opacity:.9; margin-bottom:4px; }
+  .student-details span{ font-size:1.05rem; font-weight:800; }
+  .report-date{ font-size:.85rem; opacity:.9; margin-top:14px; }
+
+  .field-result{
+    margin-bottom:18px; padding:18px; background:#fff; border-radius:16px; border-right:6px solid var(--p1);
+    box-shadow:0 4px 16px rgba(15,23,42,.06);
+  }
+  .field-result h4{ font-size:1.15rem; margin-bottom:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .field-status{ display:inline-block; padding:5px 14px; border-radius:20px; font-weight:800; font-size:.82rem; }
+  .status-error{ background:#fee2e2; color:#b91c1c; }
+  .status-warning{ background:#fef3c7; color:#92400e; }
+
+  .subject-row{
+    display:grid; grid-template-columns:2fr 1fr 1fr 1fr 2fr; gap:10px; padding:10px 6px;
+    border-bottom:1px solid #f1f5f9; align-items:center; font-size:.92rem;
+  }
+  .subject-header{ font-weight:800; background:linear-gradient(90deg,#eff6ff,#ecfeff); border-radius:10px; margin-bottom:6px; color:#1e3a8a; }
+  .score-high{ color:var(--ok); font-weight:800; }
+  .score-low{ color:var(--bad); font-weight:800; }
+
+  .progress-track{ width:100%; height:8px; background:#e2e8f0; border-radius:6px; overflow:hidden; margin-top:6px; }
+  .progress-fill{ height:100%; border-radius:6px; transition:width .6s ease; }
+
+  .footer{ text-align:center; margin:26px 0 16px; color:#64748b; font-size:.85rem; }
+
+  .fixed-buttons{
+    position:fixed; bottom:0; left:0; right:0; display:flex; justify-content:center; gap:16px;
+    padding:14px; background:rgba(255,255,255,.92); backdrop-filter:blur(12px); box-shadow:0 -8px 24px rgba(15,23,42,.1);
+    z-index:1000; border-top:1px solid rgba(37,99,235,.15);
+  }
+  .whatsapp-button-fixed, .textbook-button-fixed{
+    display:flex; align-items:center; gap:8px; padding:12px 24px; border-radius:50px; text-decoration:none;
+    font-weight:800; transition:.25s; color:#fff; box-shadow:0 6px 16px rgba(0,0,0,.15); font-size:.95rem;
+  }
+  .whatsapp-button-fixed{ background:linear-gradient(90deg,#22c55e,#16a34a); }
+  .textbook-button-fixed{ background:linear-gradient(90deg,var(--p1),var(--p3)); }
+  .whatsapp-button-fixed:active, .textbook-button-fixed:active{ transform:scale(.95); }
+
+  @media print{
+    @page{ size:A4; margin:2cm; }
+    body{ background:#fff; padding:0; }
+    body::before{ display:none; }
+    .no-print{ display:none !important; }
+    .print-area{ display:block !important; }
+    .container{ max-width:100%; padding:0; margin:0; }
+  }
+
+  @media (max-width:768px){
+    header.glass h1{ font-size:1.4rem; }
+    .subject-row{ grid-template-columns:1fr; gap:5px; }
+    .subject-header{ display:none; }
+    .btn{ width:100%; }
+    .form-grid{ grid-template-columns:1fr; }
+    .fixed-buttons{ flex-direction:column; gap:10px; }
+    .whatsapp-button-fixed,.textbook-button-fixed{ width:100%; justify-content:center; }
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <header class="no-print">
-            <h1>📋 کارنامه هدایت تحصیلی</h1>
-            <p>محاسبه نمرات مورد نیاز پایه نهم برای رشته‌های مختلف</p>
-        </header>
+  <div class="container">
+    <header class="glass no-print">
+      <div class="header-icon">📋</div>
+      <h1>کارنامه هدایت تحصیلی</h1>
+      <p>محاسبه نمرات لازم پایه نهم برای انتخاب رشته</p>
+    </header>
 
-        <!-- فرم اطلاعات دانش‌آموز -->
-        <div class="student-info-form no-print">
-            <h3>👤 اطلاعات دانش‌آموز</h3>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>نام و نام خانوادگی:</label>
-                    <input type="text" id="studentName" placeholder="مثال: علی محمدی">
-                </div>
-                <div class="form-group">
-                    <label>کد ملی (ده رقم):</label>
-                    <input type="text" id="nationalCode" maxlength="10" pattern="\d{10}" placeholder="1234567890">
-                    <div class="form-hint">کد ملی باید ۱۰ رقم باشد</div>
-                </div>
-                <div class="form-group">
-                    <label>نام پدر:</label>
-                    <input type="text" id="fatherName" placeholder="مثال: محمد">
-                </div>
-                <div class="form-group">
-                    <label>نام مدرسه:</label>
-                    <input type="text" id="schoolName" placeholder="مثال: دبیرستان نمونه دولتی">
-                </div>
-            </div>
+    <div class="student-info-form no-print">
+      <h3>👤 اطلاعات دانش‌آموز</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>🧑 نام و نام خانوادگی</label>
+          <input type="text" id="studentName" placeholder="مثال: علی محمدی">
         </div>
-
-        <div class="card no-print">
-            <div class="card-header">
-                <h3>✏️ ورود نمرات پایه‌های هفتم و هشتم</h3>
-                <div>
-                    <button class="btn btn-success" onclick="calculateAll()">محاسبه برای همه رشته‌ها</button>
-                    <button class="btn btn-warning" onclick="window.print()">🖨️ چاپ کارنامه</button>
-                </div>
-            </div>
-            
-            <div class="info-note">
-                <strong>📌 راهنما:</strong> نمرات خام برگه‌های امتحانی نوبت دوم (خردادماه یا شهریورماه) پایه‌های هفتم و هشتم را وارد کنید. سیستم به طور خودکار حداقل نمره مورد نیاز شما در پایه نهم را برای هر رشته مشخص می‌کند.
-            </div>
-            
-            <div class="table-container">
-                <table id="scoresTable">
-                    <thead>
-                        <tr>
-                            <th>درس</th>
-                            <th>پایه هفتم</th>
-                            <th>پایه هشتم</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- گروه معارف (قرآن + پیام‌های آسمانی) -->
-                        <tr>
-                            <td colspan="3" style="background: #e8f5e9;">
-                                <strong>📖 معارف اسلامی (میانگین قرآن و پیام‌های آسمانی)</strong>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>➡️ قرآن</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="quran7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="quran8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>➡️ پیام‌های آسمانی</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="dini7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="dini8" class="score-input"></td>
-                        </tr>
-                        
-                        <!-- گروه ادبیات فارسی -->
-                        <tr>
-                            <td colspan="3" style="background: #e8f5e9;">
-                                <strong>📝 ادبیات فارسی (میانگین املاء، نگارش و ادبیات)</strong>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>➡️ املاء</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="imla7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="imla8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>➡️ نگارش</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="negaresh7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="negaresh8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>➡️ ادبیات</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="adabiat7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="adabiat8" class="score-input"></td>
-                        </tr>
-                        
-                        <!-- سایر دروس -->
-                        <tr>
-                            <td>عربی</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="arabi7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="arabi8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>مطالعات اجتماعی</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="ejtemaei7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="ejtemaei8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>ریاضی</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="riazi7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="riazi8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>علوم تجربی</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="oloom7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="oloom8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>کار و فناوری</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="kar7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="kar8" class="score-input"></td>
-                        </tr>
-                        <tr>
-                            <td>فرهنگ و هنر</td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="honar7" class="score-input"></td>
-                            <td><input type="number" min="0" max="20" step="0.1" id="honar8" class="score-input"></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            
-            <div class="info-badge">
-                <strong>📌 توجه:</strong> نمرات اعلام‌شده برای پایه نهم، حداقل نمره قبولی است. برای کسب اولویت "الف" (ثبت‌نام فوری)، باید نمرات بالاتری کسب کنید. در غیر این صورت، در اولویت "ب" قرار گرفته و ثبت‌نام شما منوط به باقی‌ماندن ظرفیت خواهد بود.
-            </div>
+        <div class="form-group">
+          <label>🆔 کد ملی (ده رقم)</label>
+          <input type="text" id="nationalCode" maxlength="10" pattern="\d{10}" placeholder="1234567890">
+          <div class="form-hint">کد ملی باید ۱۰ رقم باشد</div>
         </div>
-
-        <!-- کارنامه نتایج -->
-        <div class="print-area" id="reportArea" style="display: none;">
-            <div class="report-header">
-                <h2>کارنامه هدایت تحصیلی</h2>
-                
-                <!-- اطلاعات دانش‌آموز در سربرگ کارنامه -->
-                <div class="student-details" id="reportStudentInfo">
-                    <div>
-                        <strong>نام و نام خانوادگی</strong>
-                        <span id="reportName">_________________</span>
-                    </div>
-                    <div>
-                        <strong>کد ملی</strong>
-                        <span id="reportNationalCode">_________________</span>
-                    </div>
-                    <div>
-                        <strong>نام پدر</strong>
-                        <span id="reportFatherName">_________________</span>
-                    </div>
-                    <div>
-                        <strong>نام مدرسه</strong>
-                        <span id="reportSchoolName">_________________</span>
-                    </div>
-                </div>
-                
-                <div class="report-date" id="reportDate"></div>
-            </div>
-            
-            <div class="summary-box" id="summaryBox"></div>
-            
-            <div id="fieldsResults"></div>
+        <div class="form-group">
+          <label>👨 نام پدر</label>
+          <input type="text" id="fatherName" placeholder="مثال: محمد">
         </div>
-
-        <div class="footer no-print">
-            طراحی و توسعه توسط: احمد علی پرست (مشاور تحصیلی)
+        <div class="form-group">
+          <label>🏫 نام مدرسه</label>
+          <input type="text" id="schoolName" placeholder="مثال: دبیرستان نمونه دولتی">
         </div>
+      </div>
     </div>
 
-    <!-- دکمه‌های ثابت پایین صفحه -->
-    <div class="fixed-buttons no-print">
-        <a href="https://wa.me/989107628500" target="_blank" class="whatsapp-button-fixed" title="ارتباط با ما از طریق واتساپ">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
-                <path d="M12.044 2C6.491 2 2 6.484 2 12.028c0 1.963.6 3.788 1.624 5.302L2 22l4.68-1.232a10.05 10.05 0 0 0 4.82 1.228c5.553 0 10.044-4.484 10.044-10.028S17.597 2 12.044 2z"/>
-            </svg>
-            ارتباط با ما
-        </a>
-        <a href="http://chap.sch.ir/" target="_blank" class="textbook-button-fixed" title="پایگاه کتاب های درسی">
-            <span>📚</span>
-            پایگاه کتب درسی
-        </a>
+    <div class="card no-print">
+      <div class="card-header">
+        <h3>✏️ ورود نمرات پایه‌های هفتم و هشتم</h3>
+      </div>
+
+      <div class="info-note">
+        <strong>📌 راهنما:</strong> نمرات خام برگه‌های امتحانی نوبت دوم (خردادماه یا شهریورماه) پایه‌های هفتم و هشتم را وارد کنید. سیستم به‌طور خودکار حداقل نمره مورد نیاز شما در پایه نهم را برای هر رشته مشخص می‌کند.
+      </div>
+
+      <div class="subject-section">
+        <div class="subject-section-title">📖 معارف اسلامی (میانگین قرآن و پیام‌های آسمانی)</div>
+        <div class="subject-grid">
+          <div class="subject-mini-card">
+            <div class="sname">📗 قرآن</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="quran7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="quran8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">🕊️ پیام‌های آسمانی</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="dini7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="dini8"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subject-section">
+        <div class="subject-section-title">📝 ادبیات فارسی (میانگین املاء، نگارش و ادبیات)</div>
+        <div class="subject-grid">
+          <div class="subject-mini-card">
+            <div class="sname">✒️ املاء</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="imla7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="imla8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">🖋️ نگارش</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="negaresh7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="negaresh8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">📚 ادبیات</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="adabiat7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="adabiat8"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subject-section">
+        <div class="subject-section-title">📘 سایر دروس</div>
+        <div class="subject-grid">
+          <div class="subject-mini-card">
+            <div class="sname">🕌 عربی</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="arabi7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="arabi8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">🌍 مطالعات اجتماعی</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="ejtemaei7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="ejtemaei8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">🔢 ریاضی</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="riazi7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="riazi8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">🔬 علوم تجربی</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="oloom7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="oloom8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">🛠️ کار و فناوری</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="kar7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="kar8"></div>
+            </div>
+          </div>
+          <div class="subject-mini-card">
+            <div class="sname">🎨 فرهنگ و هنر</div>
+            <div class="score-pair">
+              <div class="score-field"><span>پایه ۷</span><input type="number" min="0" max="20" step="0.1" id="honar7"></div>
+              <div class="score-field"><span>پایه ۸</span><input type="number" min="0" max="20" step="0.1" id="honar8"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-success" onclick="calculateAll()">🧮 محاسبه برای همه رشته‌ها</button>
+        <button class="btn btn-warning" onclick="window.print()">🖨️ چاپ کارنامه</button>
+      </div>
+
+      <div class="info-badge">
+        <strong>📌 توجه:</strong> نمرات اعلام‌شده برای پایه نهم، حداقل نمره قبولی است. برای کسب اولویت «الف» (ثبت‌نام فوری)، باید نمرات بالاتری کسب کنید. در غیر این صورت، در اولویت «ب» قرار گرفته و ثبت‌نام شما منوط به باقی‌ماندن ظرفیت خواهد بود.
+      </div>
     </div>
 
-    <script>
-        // تعریف رشته‌ها و دروس مورد نیاز
-        const fields = {
-            human: {
-                name: "علوم انسانی",
-                subjects: {
-                    "ادبیات فارسی": 14,
-                    "مطالعات اجتماعی": 13,
-                    "عربی": 12
-                }
-            },
-            islamic: {
-                name: "علوم و معارف اسلامی",
-                subjects: {
-                    "معارف اسلامی": 14,
-                    "ادبیات فارسی": 14,
-                    "عربی": 14
-                }
-            },
-            experimental: {
-                name: "علوم تجربی",
-                subjects: {
-                    "علوم تجربی": 14,
-                    "ریاضی": 13
-                }
-            },
-            mathphy: {
-                name: "ریاضی فیزیک",
-                subjects: {
-                    "ریاضی": 14,
-                    "علوم تجربی": 13
-                }
-            },
-            karDaneshSanat: {
-                name: "کاردانش و فنی حرفه‌ای - صنعت",
-                subjects: {
-                    "ریاضی": 10,
-                    "کار و فناوری": 12
-                }
-            },
-            karDaneshKhedmat: {
-                name: "کاردانش و فنی حرفه‌ای - خدمات",
-                subjects: {
-                    "کار و فناوری": 10,
-                    "فرهنگ و هنر": 10
-                }
-            },
-            karDaneshHonar: {
-                name: "کاردانش و فنی حرفه‌ای - هنر",
-                subjects: {
-                    "کار و فناوری": 10,
-                    "فرهنگ و هنر": 12
-                }
-            },
-            karDaneshKeshavarzi: {
-                name: "کاردانش و فنی حرفه‌ای - کشاورزی",
-                subjects: {}
-            }
-        };
+    <div class="print-area result-section" id="reportArea" style="display:none;">
+      <div class="report-header">
+        <h2>🎓 کارنامه هدایت تحصیلی</h2>
+        <div class="student-details" id="reportStudentInfo">
+          <div><strong>نام و نام خانوادگی</strong><span id="reportName">_________________</span></div>
+          <div><strong>کد ملی</strong><span id="reportNationalCode">_________________</span></div>
+          <div><strong>نام پدر</strong><span id="reportFatherName">_________________</span></div>
+          <div><strong>نام مدرسه</strong><span id="reportSchoolName">_________________</span></div>
+        </div>
+        <div class="report-date" id="reportDate"></div>
+      </div>
 
-        function getScore(id) {
-            const input = document.getElementById(id);
-            return input ? parseFloat(input.value) || 0 : 0;
+      <div class="summary-box" id="summaryBox"></div>
+      <div id="fieldsResults"></div>
+    </div>
+
+    <div class="footer no-print">
+      طراحی و توسعه: احمد علی پرست (مشاور تحصیلی) | © ۲۰۲۶ - کلیه حقوق مادی و معنوی محفوظ است.
+    </div>
+  </div>
+
+  <div class="fixed-buttons no-print">
+    <a href="https://wa.me/989107628500" target="_blank" class="whatsapp-button-fixed" title="ارتباط با ما از طریق واتساپ">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+        <path d="M12.044 2C6.491 2 2 6.484 2 12.028c0 1.963.6 3.788 1.624 5.302L2 22l4.68-1.232a10.05 10.05 0 0 0 4.82 1.228c5.553 0 10.044-4.484 10.044-10.028S17.597 2 12.044 2z"/>
+      </svg>
+      ارتباط با ما
+    </a>
+    <a href="http://chap.sch.ir/" target="_blank" class="textbook-button-fixed" title="پایگاه کتاب های درسی">
+      <span>📚</span> پایگاه کتب درسی
+    </a>
+  </div>
+
+  <script>
+    const fields = {
+      human: { name:"علوم انسانی", icon:"📚", subjects:{ "ادبیات فارسی":14, "مطالعات اجتماعی":13, "عربی":12 } },
+      islamic: { name:"علوم و معارف اسلامی", icon:"🕌", subjects:{ "معارف اسلامی":14, "ادبیات فارسی":14, "عربی":14 } },
+      experimental: { name:"علوم تجربی", icon:"🧪", subjects:{ "علوم تجربی":14, "ریاضی":13 } },
+      mathphy: { name:"ریاضی فیزیک", icon:"📐", subjects:{ "ریاضی":14, "علوم تجربی":13 } },
+      karDaneshSanat: { name:"کاردانش و فنی حرفه‌ای - صنعت", icon:"🏭", subjects:{ "ریاضی":10, "کار و فناوری":12 } },
+      karDaneshKhedmat: { name:"کاردانش و فنی حرفه‌ای - خدمات", icon:"🛎️", subjects:{ "کار و فناوری":10, "فرهنگ و هنر":10 } },
+      karDaneshHonar: { name:"کاردانش و فنی حرفه‌ای - هنر", icon:"🎭", subjects:{ "کار و فناوری":10, "فرهنگ و هنر":12 } },
+      karDaneshKeshavarzi: { name:"کاردانش و فنی حرفه‌ای - کشاورزی", icon:"🌾", subjects:{} }
+    };
+
+    function getScore(id){ const el=document.getElementById(id); return el ? (parseFloat(el.value)||0) : 0; }
+
+    function getStudentInfo(){
+      return {
+        name: document.getElementById('studentName')?.value || '_________________',
+        nationalCode: document.getElementById('nationalCode')?.value || '_________________',
+        fatherName: document.getElementById('fatherName')?.value || '_________________',
+        schoolName: document.getElementById('schoolName')?.value || '_________________'
+      };
+    }
+
+    function displayStudentInfo(){
+      const info = getStudentInfo();
+      document.getElementById('reportName').textContent = info.name;
+      document.getElementById('reportNationalCode').textContent = info.nationalCode;
+      document.getElementById('reportFatherName').textContent = info.fatherName;
+      document.getElementById('reportSchoolName').textContent = info.schoolName;
+    }
+
+    function getReligiousScore(base){
+      const quran=getScore(`quran${base}`), dini=getScore(`dini${base}`);
+      if(quran===0 && dini===0) return 0;
+      return (quran+dini)/2;
+    }
+    function getLiteratureScore(base){
+      const imla=getScore(`imla${base}`), negaresh=getScore(`negaresh${base}`), adabiat=getScore(`adabiat${base}`);
+      if(imla===0 && negaresh===0 && adabiat===0) return 0;
+      return (imla+negaresh+adabiat)/3;
+    }
+
+    function getAllScores(){
+      return {
+        "معارف اسلامی": { n7:getReligiousScore('7'), n8:getReligiousScore('8'),
+          details:{ quran7:getScore('quran7'), dini7:getScore('dini7'), quran8:getScore('quran8'), dini8:getScore('dini8') } },
+        "ادبیات فارسی": { n7:getLiteratureScore('7'), n8:getLiteratureScore('8'),
+          details:{ imla7:getScore('imla7'), negaresh7:getScore('negaresh7'), adabiat7:getScore('adabiat7'),
+                    imla8:getScore('imla8'), negaresh8:getScore('negaresh8'), adabiat8:getScore('adabiat8') } },
+        "عربی": { n7:getScore('arabi7'), n8:getScore('arabi8') },
+        "مطالعات اجتماعی": { n7:getScore('ejtemaei7'), n8:getScore('ejtemaei8') },
+        "ریاضی": { n7:getScore('riazi7'), n8:getScore('riazi8') },
+        "علوم تجربی": { n7:getScore('oloom7'), n8:getScore('oloom8') },
+        "کار و فناوری": { n7:getScore('kar7'), n8:getScore('kar8') },
+        "فرهنگ و هنر": { n7:getScore('honar7'), n8:getScore('honar8') }
+      };
+    }
+
+    function calculateRequiredScore(n7,n8,minAverage){
+      return ((minAverage*5) - n7 - n8) / 3;
+    }
+
+    function calculateAll(){
+      const scores = getAllScores();
+      const results = {};
+      displayStudentInfo();
+
+      for(const [fieldKey, field] of Object.entries(fields)){
+        if(fieldKey === "karDaneshKeshavarzi"){
+          results[fieldKey] = { name:field.name, icon:field.icon, status:"بدون نیاز به نمره", details:[] };
+          continue;
         }
+        let fieldResult = { name:field.name, icon:field.icon, details:[], hasImpossible:false };
 
-        // دریافت اطلاعات دانش‌آموز
-        function getStudentInfo() {
-            return {
-                name: document.getElementById('studentName')?.value || '_________________',
-                nationalCode: document.getElementById('nationalCode')?.value || '_________________',
-                fatherName: document.getElementById('fatherName')?.value || '_________________',
-                schoolName: document.getElementById('schoolName')?.value || '_________________'
-            };
+        for(const [subject, minAverage] of Object.entries(field.subjects)){
+          const subjectScores = scores[subject];
+          if(!subjectScores){
+            fieldResult.details.push({ subject, required:"نامشخص", status:"warning", message:"این درس در نمرات شما ثبت نشده است" });
+            continue;
+          }
+          const n7=subjectScores.n7, n8=subjectScores.n8;
+          const required = calculateRequiredScore(n7,n8,minAverage);
+          let status="", message="";
+          if(required>20){ status="impossible"; message="❌ غیرممکن (حتی با نمره ۲۰)"; fieldResult.hasImpossible=true; }
+          else if(required<=0){ status="passed"; message="✅ بدون نیاز به نمره نهم"; }
+          else{ status="required"; message=`🎯 نیاز به نمره ${required.toFixed(2)}`; }
+
+          let detailHTML="";
+          if(subject==="معارف اسلامی" && subjectScores.details){
+            detailHTML = `<br><small>(قرآن: ${subjectScores.details.quran7.toFixed(2)}، پیام‌ها: ${subjectScores.details.dini7.toFixed(2)})</small>`;
+          } else if(subject==="ادبیات فارسی" && subjectScores.details){
+            detailHTML = `<br><small>(املاء: ${subjectScores.details.imla7.toFixed(2)}، نگارش: ${subjectScores.details.negaresh7.toFixed(2)}، ادبیات: ${subjectScores.details.adabiat7.toFixed(2)})</small>`;
+          }
+
+          fieldResult.details.push({ subject, n7, n8, minAverage, required, status, message, detailHTML });
         }
+        results[fieldKey] = fieldResult;
+      }
+      displayResults(results, scores);
+    }
 
-        // نمایش اطلاعات دانش‌آموز در کارنامه
-        function displayStudentInfo() {
-            const info = getStudentInfo();
-            document.getElementById('reportName').textContent = info.name || '_________________';
-            document.getElementById('reportNationalCode').textContent = info.nationalCode || '_________________';
-            document.getElementById('reportFatherName').textContent = info.fatherName || '_________________';
-            document.getElementById('reportSchoolName').textContent = info.schoolName || '_________________';
+    function progressBar(required, status){
+      let pct, color;
+      if(status==="impossible"){ pct=100; color="var(--bad)"; }
+      else if(status==="passed"){ pct=100; color="var(--ok)"; }
+      else if(status==="warning"){ pct=0; color="var(--warn)"; }
+      else{ pct=Math.max(2,Math.min(100,(required/20)*100)); color = pct>75 ? "var(--bad)" : "linear-gradient(90deg,var(--p1),var(--p3))"; }
+      return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div>`;
+    }
+
+    function displayResults(results, scores){
+      const reportArea = document.getElementById('reportArea');
+      const fieldsResults = document.getElementById('fieldsResults');
+      const summaryBox = document.getElementById('summaryBox');
+      const reportDate = document.getElementById('reportDate');
+
+      const now = new Date();
+      reportDate.textContent = `تاریخ گزارش: ${now.toLocaleDateString('fa-IR')}`;
+
+      let totalScore=0, count=0;
+      for(const [, score] of Object.entries(scores)){ totalScore += score.n7+score.n8; count+=2; }
+      const average = count>0 ? (totalScore/count).toFixed(2) : 0;
+
+      const rd = scores["معارف اسلامی"].details;
+      const ld = scores["ادبیات فارسی"].details;
+      const religiousAvg7 = ((rd.quran7+rd.dini7)/2).toFixed(2);
+      const religiousAvg8 = ((rd.quran8+rd.dini8)/2).toFixed(2);
+      const litAvg7 = ((ld.imla7+ld.negaresh7+ld.adabiat7)/3).toFixed(2);
+      const litAvg8 = ((ld.imla8+ld.negaresh8+ld.adabiat8)/3).toFixed(2);
+
+      summaryBox.innerHTML = `
+        <h3>📊 خلاصه وضعیت تحصیلی</h3>
+        <p>میانگین کل نمرات پایه هفتم و هشتم: <strong>${average}</strong></p>
+        <p>تعداد دروس: 8 درس</p>
+        <hr style="margin:12px 0;border:none;border-top:1px solid #d1fae5;">
+        <div style="text-align:right;font-size:.9rem;">
+          <p><strong>معارف اسلامی:</strong><br>
+          پایه هفتم: قرآن ${rd.quran7.toFixed(2)}، پیام‌ها ${rd.dini7.toFixed(2)} → میانگین: ${religiousAvg7}<br>
+          پایه هشتم: قرآن ${rd.quran8.toFixed(2)}، پیام‌ها ${rd.dini8.toFixed(2)} → میانگین: ${religiousAvg8}</p>
+          <p style="margin-top:8px;"><strong>ادبیات فارسی:</strong><br>
+          پایه هفتم: املاء ${ld.imla7.toFixed(2)}، نگارش ${ld.negaresh7.toFixed(2)}، ادبیات ${ld.adabiat7.toFixed(2)} → میانگین: ${litAvg7}<br>
+          پایه هشتم: املاء ${ld.imla8.toFixed(2)}، نگارش ${ld.negaresh8.toFixed(2)}، ادبیات ${ld.adabiat8.toFixed(2)} → میانگین: ${litAvg8}</p>
+        </div>
+      `;
+
+      let html = '';
+      for(const [fieldKey, result] of Object.entries(results)){
+        let statusClass='', statusText='';
+        if(result.hasImpossible){ statusClass='status-error'; statusText='⚠️ برخی دروس غیرممکن'; }
+
+        html += `<div class="field-result">
+          <h4>${result.icon||'📘'} ${result.name} ${statusText?`<span class="field-status ${statusClass}">${statusText}</span>`:''}</h4>`;
+
+        if(fieldKey==="karDaneshKeshavarzi"){
+          html += `<p>این رشته نیاز به حدنصاب خاصی ندارد. ✅</p>`;
+        } else {
+          html += `<div class="subject-row subject-header">
+            <div>درس</div><div>نمره هفتم</div><div>نمره هشتم</div><div>حدنصاب</div><div>نمره مورد نیاز در نهم</div>
+          </div>`;
+          result.details.forEach(d=>{
+            let requiredClass = d.status==='impossible' ? 'score-low' : d.status==='passed' ? 'score-high' : '';
+            html += `<div class="subject-row">
+              <div><strong>${d.subject}</strong>${d.detailHTML||''}</div>
+              <div>${typeof d.n7==='number'?d.n7.toFixed(2):'-'}</div>
+              <div>${typeof d.n8==='number'?d.n8.toFixed(2):'-'}</div>
+              <div>${d.minAverage??'-'}</div>
+              <div class="${requiredClass}">${d.message}${typeof d.required==='number'?progressBar(d.required,d.status):''}</div>
+            </div>`;
+          });
         }
+        html += `</div>`;
+      }
 
-        // محاسبه نمره معارف اسلامی (میانگین قرآن و پیام‌های آسمانی)
-        function getReligiousScore(base) {
-            const quran = getScore(`quran${base}`);
-            const dini = getScore(`dini${base}`);
-            
-            // اگر هر دو صفر باشند، صفر برمی‌گردانیم
-            if (quran === 0 && dini === 0) return 0;
-            
-            // محاسبه میانگین
-            return (quran + dini) / 2;
-        }
-
-        // محاسبه نمره ادبیات فارسی (میانگین املاء، نگارش، ادبیات)
-        function getLiteratureScore(base) {
-            const imla = getScore(`imla${base}`);
-            const negaresh = getScore(`negaresh${base}`);
-            const adabiat = getScore(`adabiat${base}`);
-            
-            // اگر هر سه صفر باشند، صفر برمی‌گردانیم
-            if (imla === 0 && negaresh === 0 && adabiat === 0) return 0;
-            
-            // محاسبه میانگین
-            return (imla + negaresh + adabiat) / 3;
-        }
-
-        function getAllScores() {
-            return {
-                "معارف اسلامی": { 
-                    n7: getReligiousScore('7'), 
-                    n8: getReligiousScore('8'),
-                    details: {
-                        quran7: getScore('quran7'),
-                        dini7: getScore('dini7'),
-                        quran8: getScore('quran8'),
-                        dini8: getScore('dini8')
-                    }
-                },
-                "ادبیات فارسی": { 
-                    n7: getLiteratureScore('7'), 
-                    n8: getLiteratureScore('8'),
-                    details: {
-                        imla7: getScore('imla7'),
-                        negaresh7: getScore('negaresh7'),
-                        adabiat7: getScore('adabiat7'),
-                        imla8: getScore('imla8'),
-                        negaresh8: getScore('negaresh8'),
-                        adabiat8: getScore('adabiat8')
-                    }
-                },
-                "عربی": { 
-                    n7: getScore('arabi7'), 
-                    n8: getScore('arabi8') 
-                },
-                "مطالعات اجتماعی": { 
-                    n7: getScore('ejtemaei7'), 
-                    n8: getScore('ejtemaei8') 
-                },
-                "ریاضی": { 
-                    n7: getScore('riazi7'), 
-                    n8: getScore('riazi8') 
-                },
-                "علوم تجربی": { 
-                    n7: getScore('oloom7'), 
-                    n8: getScore('oloom8') 
-                },
-                "کار و فناوری": { 
-                    n7: getScore('kar7'), 
-                    n8: getScore('kar8') 
-                },
-                "فرهنگ و هنر": { 
-                    n7: getScore('honar7'), 
-                    n8: getScore('honar8') 
-                }
-            };
-        }
-
-        function calculateRequiredScore(n7, n8, minAverage) {
-            // فرمول: (نمره هفتم + نمره هشتم + 3×نمره نهم) / 5 = حداقل میانگین
-            // نمره نهم = (5×حداقل میانگین - نمره هفتم - نمره هشتم) / 3
-            return ((minAverage * 5) - n7 - n8) / 3;
-        }
-
-        function calculateAll() {
-            const scores = getAllScores();
-            const results = {};
-
-            // نمایش اطلاعات دانش‌آموز
-            displayStudentInfo();
-
-            for (const [fieldKey, field] of Object.entries(fields)) {
-                if (fieldKey === "karDaneshKeshavarzi") {
-                    results[fieldKey] = {
-                        name: field.name,
-                        status: "بدون نیاز به نمره",
-                        details: []
-                    };
-                    continue;
-                }
-
-                let fieldResult = {
-                    name: field.name,
-                    details: [],
-                    hasImpossible: false
-                };
-
-                for (const [subject, minAverage] of Object.entries(field.subjects)) {
-                    const subjectScores = scores[subject];
-                    
-                    if (!subjectScores) {
-                        fieldResult.details.push({
-                            subject: subject,
-                            required: "نامشخص",
-                            status: "warning",
-                            message: "این درس در نمرات شما ثبت نشده است"
-                        });
-                        continue;
-                    }
-
-                    const n7 = subjectScores.n7;
-                    const n8 = subjectScores.n8;
-                    
-                    const required = calculateRequiredScore(n7, n8, minAverage);
-                    
-                    let status = "";
-                    let message = "";
-                    
-                    if (required > 20) {
-                        status = "impossible";
-                        message = `❌ غیرممکن (حتی با نمره ۲۰)`;
-                        fieldResult.hasImpossible = true;
-                    } else if (required <= 0) {
-                        status = "passed";
-                        message = `✅ بدون نیاز به نمره نهم`;
-                    } else {
-                        status = "required";
-                        message = `🎯 نیاز به نمره ${required.toFixed(2)}`;
-                    }
-
-                    // اضافه کردن جزئیات برای دروس ترکیبی
-                    let detailHTML = "";
-                    if (subject === "معارف اسلامی" && subjectScores.details) {
-                        detailHTML = `<br><small>
-                            (قرآن: ${subjectScores.details.quran7.toFixed(2)}، 
-                            پیام‌ها: ${subjectScores.details.dini7.toFixed(2)})</small>`;
-                    } else if (subject === "ادبیات فارسی" && subjectScores.details) {
-                        detailHTML = `<br><small>
-                            (املاء: ${subjectScores.details.imla7.toFixed(2)}، 
-                            نگارش: ${subjectScores.details.negaresh7.toFixed(2)}، 
-                            ادبیات: ${subjectScores.details.adabiat7.toFixed(2)})</small>`;
-                    }
-
-                    fieldResult.details.push({
-                        subject: subject,
-                        n7: n7,
-                        n8: n8,
-                        minAverage: minAverage,
-                        required: required,
-                        status: status,
-                        message: message,
-                        detailHTML: detailHTML
-                    });
-                }
-
-                results[fieldKey] = fieldResult;
-            }
-
-            displayResults(results, scores);
-        }
-
-        function displayResults(results, scores) {
-            const reportArea = document.getElementById('reportArea');
-            const fieldsResults = document.getElementById('fieldsResults');
-            const summaryBox = document.getElementById('summaryBox');
-            const reportDate = document.getElementById('reportDate');
-            
-            // تنظیم تاریخ
-            const now = new Date();
-            reportDate.textContent = `تاریخ گزارش: ${now.toLocaleDateString('fa-IR')}`;
-            
-            // محاسبه میانگین کل
-            let totalScore = 0;
-            let count = 0;
-            for (const [subject, score] of Object.entries(scores)) {
-                totalScore += score.n7 + score.n8;
-                count += 2;
-            }
-            const average = count > 0 ? (totalScore / count).toFixed(2) : 0;
-            
-            // نمایش جزئیات دروس ترکیبی
-            const religiousDetails = scores["معارف اسلامی"].details;
-            const litDetails = scores["ادبیات فارسی"].details;
-            
-            const religiousAvg7 = ((religiousDetails.quran7 + religiousDetails.dini7) / 2).toFixed(2);
-            const religiousAvg8 = ((religiousDetails.quran8 + religiousDetails.dini8) / 2).toFixed(2);
-            const litAvg7 = ((litDetails.imla7 + litDetails.negaresh7 + litDetails.adabiat7) / 3).toFixed(2);
-            const litAvg8 = ((litDetails.imla8 + litDetails.negaresh8 + litDetails.adabiat8) / 3).toFixed(2);
-            
-            summaryBox.innerHTML = `
-                <h3>📊 خلاصه وضعیت تحصیلی</h3>
-                <p>میانگین کل نمرات پایه هفتم و هشتم: ${average}</p>
-                <p>تعداد دروس: 8 درس</p>
-                <hr style="margin: 10px 0;">
-                <div style="text-align: right; font-size: 0.9rem;">
-                    <p><strong>معارف اسلامی:</strong><br>
-                    پایه هفتم: قرآن ${religiousDetails.quran7.toFixed(2)}، پیام‌ها ${religiousDetails.dini7.toFixed(2)} → میانگین: ${religiousAvg7}<br>
-                    پایه هشتم: قرآن ${religiousDetails.quran8.toFixed(2)}، پیام‌ها ${religiousDetails.dini8.toFixed(2)} → میانگین: ${religiousAvg8}</p>
-                    
-                    <p><strong>ادبیات فارسی:</strong><br>
-                    پایه هفتم: املاء ${litDetails.imla7.toFixed(2)}، نگارش ${litDetails.negaresh7.toFixed(2)}، ادبیات ${litDetails.adabiat7.toFixed(2)} → میانگین: ${litAvg7}<br>
-                    پایه هشتم: املاء ${litDetails.imla8.toFixed(2)}، نگارش ${litDetails.negaresh8.toFixed(2)}، ادبیات ${litDetails.adabiat8.toFixed(2)} → میانگین: ${litAvg8}</p>
-                </div>
-            `;
-            
-            let html = '';
-            
-            for (const [fieldKey, result] of Object.entries(results)) {
-                let statusClass = 'status-warning';
-                let statusText = '';
-                
-                if (result.hasImpossible) {
-                    statusClass = 'status-error';
-                    statusText = '⚠️ برخی دروس غیرممکن';
-                }
-                
-                html += `
-                    <div class="field-result">
-                        <h4>
-                            ${result.name}
-                            ${statusText ? `<span class="field-status ${statusClass}">${statusText}</span>` : ''}
-                        </h4>
-                `;
-                
-                if (fieldKey === "karDaneshKeshavarzi") {
-                    html += `<p>این رشته نیاز به حدنصاب خاصی ندارد.</p>`;
-                } else {
-                    html += `
-                        <div class="subject-row subject-header">
-                            <div>درس</div>
-                            <div>نمره هفتم</div>
-                            <div>نمره هشتم</div>
-                            <div>حدنصاب</div>
-                            <div>نمره مورد نیاز در نهم</div>
-                        </div>
-                    `;
-                    
-                    result.details.forEach(detail => {
-                        let requiredClass = '';
-                        let requiredDisplay = '';
-                        
-                        if (detail.status === 'impossible') {
-                            requiredClass = 'score-low';
-                            requiredDisplay = detail.message;
-                        } else if (detail.status === 'passed') {
-                            requiredClass = 'score-high';
-                            requiredDisplay = detail.message;
-                        } else {
-                            requiredDisplay = detail.message;
-                        }
-                        
-                        html += `
-                            <div class="subject-row">
-                                <div>
-                                    <strong>${detail.subject}</strong>
-                                    ${detail.detailHTML || ''}
-                                </div>
-                                <div>${detail.n7.toFixed(2)}</div>
-                                <div>${detail.n8.toFixed(2)}</div>
-                                <div>${detail.minAverage}</div>
-                                <div class="${requiredClass}">${requiredDisplay}</div>
-                            </div>
-                        `;
-                    });
-                }
-                
-                html += `</div>`;
-            }
-            
-            fieldsResults.innerHTML = html;
-            reportArea.style.display = 'block';
-            
-            // اسکرول به کارنامه
-            reportArea.scrollIntoView({ behavior: 'smooth' });
-        }
-    </script>
+      fieldsResults.innerHTML = html;
+      reportArea.style.display = 'block';
+      reportArea.scrollIntoView({ behavior:'smooth' });
+    }
+  </script>
 </body>
 </html>
